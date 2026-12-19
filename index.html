@@ -788,27 +788,80 @@ footer {
     animated.forEach(el => io.observe(el));
   }
 
-  // Music toggle
+  // Music: auto-attempt on load, and start on first touch/click/scroll anywhere
   const music = document.getElementById('music');
   const musicBtn = document.getElementById('musicToggle');
   const musicLabel = document.getElementById('musicLabel');
+  let userPaused = false;
+
   const syncMusic = () => {
     const on = !music.paused;
     musicBtn.setAttribute('aria-pressed', String(on));
     musicLabel.textContent = on ? 'Sound On' : 'Sound Off';
   };
-  musicBtn.addEventListener('click', async () => {
+
+  async function tryPlay() {
+    if (userPaused || !music.paused) return;
+    music.volume = 0.25;
+    try {
+      await music.play();
+      removeAutoListeners();
+    } catch (e) {
+      // Browser blocked autoplay; will retry on first user gesture
+    }
+    syncMusic();
+  }
+
+  function removeAutoListeners() {
+    ['pointerdown', 'touchstart', 'click', 'scroll', 'keydown'].forEach(evt =>
+      window.removeEventListener(evt, tryPlay, { passive: true })
+    );
+  }
+
+  // Try immediately on load, plus on first interaction anywhere
+  tryPlay();
+  ['pointerdown', 'touchstart', 'click', 'scroll', 'keydown'].forEach(evt =>
+    window.addEventListener(evt, tryPlay, { passive: true })
+  );
+
+  musicBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
     if (music.paused) {
-      music.volume = 0.25;
-      try { await music.play(); } catch (e) {}
+      userPaused = false;
+      tryPlay();
     } else {
+      userPaused = true;
       music.pause();
+      removeAutoListeners();
     }
     syncMusic();
   });
+
   music.addEventListener('play', syncMusic);
   music.addEventListener('pause', syncMusic);
   music.addEventListener('ended', () => { music.currentTime = 0; music.play().catch(() => {}); });
+
+  // Music toggle
+  // const music = document.getElementById('music');
+  // const musicBtn = document.getElementById('musicToggle');
+  // const musicLabel = document.getElementById('musicLabel');
+  // const syncMusic = () => {
+  //   const on = !music.paused;
+  //   musicBtn.setAttribute('aria-pressed', String(on));
+  //   musicLabel.textContent = on ? 'Sound On' : 'Sound Off';
+  // };
+  // musicBtn.addEventListener('click', async () => {
+  //   if (music.paused) {
+  //     music.volume = 0.25;
+  //     try { await music.play(); } catch (e) {}
+  //   } else {
+  //     music.pause();
+  //   }
+  //   syncMusic();
+  // });
+  // music.addEventListener('play', syncMusic);
+  // music.addEventListener('pause', syncMusic);
+  // music.addEventListener('ended', () => { music.currentTime = 0; music.play().catch(() => {}); });
 
   // Countdown to the Muhurtham (11 Feb 2027, 7:30 AM IST)
   const target = new Date('2027-02-11T07:30:00+05:30').getTime();
