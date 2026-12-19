@@ -589,6 +589,58 @@ footer {
   .cover-line, .draw-rule { width: 100% !important; }
   .chapter-tag::after { width: 42px !important; }
 }
+  //THis is start 1 
+  /* ---------- Minimal One-Tap Welcome Overlay ---------- */
+.welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(24, 17, 15, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ivory);
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+.welcome-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.welcome-monogram {
+  font: 300 0.85rem/1 var(--sans);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--champagne);
+}
+.welcome-names {
+  margin: 0;
+  font: 300 clamp(2rem, 7vw, 3.2rem)/1.1 var(--serif);
+}
+.welcome-names em { font-style: italic; color: var(--champagne); }
+.welcome-btn {
+  margin-top: 8px;
+  min-height: 48px;
+  padding: 0 32px;
+  border: 1px solid var(--champagne);
+  background: transparent;
+  color: var(--ivory);
+  font: 400 0.68rem/1 var(--sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: background 0.25s, color 0.25s;
+}
+.welcome-btn:hover, .welcome-btn:active {
+  background: var(--champagne);
+  color: var(--wine);
+}
+  //This is end 1
 </style>
 </head>
 <body>
@@ -792,6 +844,19 @@ footer {
   const music = document.getElementById('music');
   const musicBtn = document.getElementById('musicToggle');
   const musicLabel = document.getElementById('musicLabel');
+//This is start 2
+  const welcomeOverlay = document.getElementById('welcomeOverlay');
+  const enterBtn = document.getElementById('enterBtn');
+
+  enterBtn.addEventListener('click', () => {
+    music.volume = 0.25;
+    music.play().catch(() => {});
+    syncMusic();
+    welcomeOverlay.classList.add('hidden');
+    setTimeout(() => { welcomeOverlay.style.display = 'none'; }, 750);
+  });
+  //This is end 2
+  
   let userPaused = false;
 
   const syncMusic = () => {
@@ -877,4 +942,9 @@ footer {
 })();
 </script>
 </body>
+  <div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-label="Enter wedding invitation">
+  <span class="welcome-monogram">S &amp; K</span>
+  <p class="welcome-names">Sivasubramaniyan <em>&amp;</em> Kiruthiga</p>
+  <button class="welcome-btn" id="enterBtn" type="button">Open Invitation</button>
+</div>
 </html>
